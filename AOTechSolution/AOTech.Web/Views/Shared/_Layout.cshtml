@@ -1,5 +1,7 @@
 ﻿@{
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var esAdmin = User?.IsInRole("Administrador") == true;
+    var esMecanico = User?.IsInRole("Mecanico") == true;
 
     var puedeVerClientes =
         User?.IsInRole("Administrador") == true ||
@@ -116,6 +118,19 @@
                                 Mis avisos
                             </a>
                         </li>
+                    }
+                    @if (esAdmin)
+                    {
+                        <li><a asp-controller="Repuestos" asp-action="Index" class="@(controlador == "Repuestos" || controlador == "Movimientos" ? "activo" : "")">Inventario</a></li>
+                    }
+                    else if (esMecanico)
+                    {
+                        <li><a asp-controller="Movimientos" asp-action="Salida" class="@(controlador == "Movimientos" ? "activo" : "")">Salida de repuestos</a></li>
+                    }
+
+                    @if (User?.IsInRole("Administrador") == true || User?.IsInRole("Recepcionista") == true)
+                    {
+                        <li><a asp-controller="OrdenesServicio" asp-action="Index">Órdenes de Servicio</a></li>
                     }
 
                     @if (User?.Identity?.IsAuthenticated == true)

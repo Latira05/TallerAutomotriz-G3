@@ -1,7 +1,11 @@
 using AOTech.Data.Contexto;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Globalization;
 
+
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -9,12 +13,15 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AOTechDbContext>(opciones =>
     opciones.UseSqlServer(builder.Configuration.GetConnectionString("AOTechBD")));
 
+var cadena = builder.Configuration.GetConnectionString("AOTechBD")
+    ?? throw new InvalidOperationException("Falta la cadena de conexión 'AOTechBD'. Configúrala con user-secrets (ver README).");
+
 // Cliente HTTP para consumir AOTech.API
 builder.Services.AddHttpClient("AOTechApi", cliente =>
 {
     cliente.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!);
 });
-// Autenticaci�n por cookies
+// Autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -38,7 +45,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-// A�adido middleware de autenticaci�n
+// Añadido middleware de autenticación
 app.UseAuthentication();
 app.UseAuthorization();
 
