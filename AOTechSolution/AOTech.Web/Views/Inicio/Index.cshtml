@@ -1,0 +1,372 @@
+﻿@model AOTech.Web.Models.InicioViewModel
+
+@{
+    Layout = "_LayoutCliente";
+
+    var t = Model.Taller;
+    ViewData["Title"] = t.Nombre;
+
+    var servicios = new (string Titulo, string Texto, string Icono)[]
+    {
+        ("Cambio de aceite y filtro",
+         "Aceite y filtro según lo que pide tu motor.",
+         "<path d='M12 3c3 4.2 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 3-6.8 6-11z'/>"),
+        ("Frenos",
+         "Revisión del sistema y cambio de pastillas cuando hace falta.",
+         "<circle cx='12' cy='12' r='8.5'/><circle cx='12' cy='12' r='2.6'/><circle cx='12' cy='6.4' r='.6'/><circle cx='17.6' cy='12' r='.6'/><circle cx='12' cy='17.6' r='.6'/><circle cx='6.4' cy='12' r='.6'/>"),
+        ("Reparación de bombas e inyectores diésel",
+         "Reparamos y calibramos bombas e inyectores para recuperar la potencia y bajar el consumo.",
+         "<path d='M10 3h4v5l-1 2v6l-1 3-1-3v-6l-1-2z'/><path d='M8 6h8M12 12v3'/>"),
+        ("Diagnóstico de fallas",
+         "Revisamos sistemas mecánicos y leemos los códigos de falla para encontrar el problema real.",
+         "<rect x='3' y='5' width='18' height='12' rx='2'/><path d='M6 11h3l1.5-3 3 6 1.5-3H18M9 20h6'/>"),
+        ("Ajuste y valoración para Riteve",
+         "Dejamos tu vehículo listo y ajustado para pasar la revisión técnica.",
+         "<rect x='5' y='4' width='14' height='17' rx='2'/><path d='M9 4V3h6v1M8.5 13l2.3 2.3 4.7-4.8'/>"),
+        ("Common rail y sistemas electrónicos",
+         "Diagnóstico y reparación de sistemas de inyección common rail y electrónicos.",
+         "<rect x='7' y='7' width='10' height='10' rx='1.5'/><path d='M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'/>")
+    };
+
+    // Rutas de fotos siempre con "/" al inicio
+    var fotos = t.Fotos
+        .Where(f => !string.IsNullOrWhiteSpace(f))
+        .Select(f => f.StartsWith("/") ? f : "/" + f)
+        .ToList();
+
+    const int FotosVisibles = 7;
+}
+
+@* ===================== Inicio ===================== *@
+<section class="pub-hero">
+    <div class="pub-contenedor pub-hero__interior">
+        <div>
+            <h1>@t.Eslogan</h1>
+            <p class="pub-hero__texto">@t.Descripcion</p>
+
+            <div class="pub-hero__acciones">
+                @if (!string.IsNullOrWhiteSpace(t.Telefono))
+                {
+                    <a href="tel:@t.TelefonoLink" class="pub-btn pub-btn--naranja">Llamar al taller</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.UrlComoLlegar))
+                {
+                    <a href="@t.UrlComoLlegar" target="_blank" rel="noopener" class="pub-btn pub-btn--linea">Cómo llegar</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.Facebook))
+                {
+                    <a href="@t.Facebook" target="_blank" rel="noopener" class="pub-btn pub-btn--linea">Facebook</a>
+                }
+                @if (string.IsNullOrWhiteSpace(t.Telefono) && string.IsNullOrWhiteSpace(t.UrlComoLlegar))
+                {
+                    <a href="#servicios" class="pub-btn pub-btn--naranja">Ver servicios</a>
+                }
+            </div>
+        </div>
+
+        <aside class="pub-ticket" aria-label="Horario de atención">
+            <h2 class="pub-ticket__titulo">Horario de atención</h2>
+
+            @if (t.Horario.Count > 0)
+            {
+                <ul class="pub-ticket__lista">
+                    @foreach (var linea in t.Horario)
+                    {
+                        <li>@linea</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="pub-ticket__vacio">Consulta el horario por teléfono o WhatsApp.</p>
+            }
+
+            <div class="pub-ticket__corte" aria-hidden="true"></div>
+
+            <div class="pub-ticket__acciones">
+                @if (!string.IsNullOrWhiteSpace(t.Telefono))
+                {
+                    <a href="tel:@t.TelefonoLink" class="pub-btn pub-btn--linea-oscura pub-btn--chico">Llamar</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.UrlWhatsApp))
+                {
+                    <a href="@t.UrlWhatsApp" target="_blank" rel="noopener" class="pub-btn pub-btn--linea-oscura pub-btn--chico">WhatsApp</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.UrlComoLlegar))
+                {
+                    <a href="@t.UrlComoLlegar" target="_blank" rel="noopener" class="pub-btn pub-btn--linea-oscura pub-btn--chico">Cómo llegar</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.Facebook))
+                {
+                    <a href="@t.Facebook" target="_blank" rel="noopener" class="pub-btn pub-btn--linea-oscura pub-btn--chico">Facebook</a>
+                }
+            </div>
+        </aside>
+    </div>
+</section>
+
+<div class="pub-cinta" aria-hidden="true"></div>
+
+@* ===================== Servicios ===================== *@
+<section class="pub-seccion pub-seccion--claro" id="servicios">
+    <div class="pub-contenedor">
+        <h2 class="pub-titulo">Servicios</h2>
+        <p class="pub-bajada">Lo que hacemos todos los días en el taller. Si tu caso no aparece aquí, cuéntanos y lo revisamos.</p>
+
+        <div class="pub-servicios">
+            @foreach (var s in servicios)
+            {
+                <div class="pub-servicio">
+                    <div class="pub-servicio__icono">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(s.Icono)</svg>
+                    </div>
+                    <div>
+                        <h3>@s.Titulo</h3>
+                        <p>@s.Texto</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="pub-cinta" aria-hidden="true"></div>
+
+@* ===================== Aprende (videos con paywall) ===================== *@
+<section class="pub-seccion pub-seccion--oscuro" id="aprende">
+    <div class="pub-contenedor">
+        <h2 class="pub-titulo">Aprende con A.O Tech</h2>
+        <p class="pub-bajada">Videos del taller sobre mantenimiento y cuidado del vehículo. Desbloqueas cada video una sola vez y lo ves cuando quieras.</p>
+
+        @if (TempData["Exito"] != null)
+        {
+            <div class="pub-alerta pub-alerta--exito">@TempData["Exito"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="pub-alerta pub-alerta--error">@TempData["Error"]</div>
+        }
+
+        @if (Model.Cursos.Count == 0)
+        {
+            <p class="pub-vacio">Estamos preparando los primeros videos. Vuelve pronto.</p>
+        }
+
+        @foreach (var curso in Model.Cursos)
+        {
+            <article class="pub-curso">
+                <div>
+                    <h3>@curso.Titulo</h3>
+                    @if (!string.IsNullOrWhiteSpace(curso.Descripcion))
+                    {
+                        <p class="pub-curso__texto">@curso.Descripcion</p>
+                    }
+                </div>
+
+                <ul class="pub-videos">
+                    @foreach (var video in curso.Videos)
+                    {
+                        <li class="pub-video @(video.PuedeVer ? "pub-video--abierto" : "pub-video--bloqueado")">
+                            @if (video.PuedeVer)
+                            {
+                                <svg class="pub-video__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M10 8.5l5.5 3.5-5.5 3.5z" /></svg>
+                            }
+                            else
+                            {
+                                <svg class="pub-video__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                            }
+
+                            <div>
+                                <div class="pub-video__titulo">@video.Titulo</div>
+                                @if (video.DuracionMinutos.HasValue)
+                                {
+                                    <div class="pub-video__meta">@video.DuracionMinutos.Value min</div>
+                                }
+                            </div>
+
+                            <div class="pub-video__accion">
+                                @if (video.PuedeVer)
+                                {
+                                    <a asp-controller="Aprende" asp-action="Ver" asp-route-id="@video.VideoId"
+                                       class="pub-btn pub-btn--linea pub-btn--chico">@(video.Gratis ? "Ver gratis" : "Ver video")</a>
+                                }
+                                else
+                                {
+                                    <span class="pub-precio">@(t.Moneda + video.Precio.ToString("N2"))</span>
+
+                                    @if (Model.EsCliente)
+                                    {
+                                        <form asp-controller="Aprende" asp-action="Desbloquear" asp-route-id="@video.VideoId" method="post" class="pub-form-inline"
+                                              onsubmit="return confirm('¿Desbloquear este video por @(t.Moneda + video.Precio.ToString("N2"))? En el entorno de pruebas no se realiza ningún cobro real.');">
+                                            <button type="submit" class="pub-btn pub-btn--naranja pub-btn--chico">Desbloquear</button>
+                                        </form>
+                                    }
+                                    else if (!Model.EstaAutenticado)
+                                    {
+                                        <a asp-controller="Account" asp-action="Login" class="pub-btn pub-btn--naranja pub-btn--chico">Iniciar sesión</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="pub-video__meta">Solo para clientes</span>
+                                    }
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </article>
+        }
+    </div>
+</section>
+
+@* ===================== Tu opinión ===================== *@
+<section class="pub-opinion" id="opinion">
+    <div class="pub-contenedor pub-opinion__interior">
+        <div>
+            @if (Model.EncuestaActiva != null)
+            {
+                <h2>Cuéntanos cómo te fue</h2>
+                <p>@Model.EncuestaActiva.Titulo. Toma menos de un minuto y nos ayuda a mejorar el servicio.</p>
+            }
+            else
+            {
+                <h2>Tu opinión cuenta</h2>
+                <p>Por ahora no hay una encuesta abierta. Después de tu próximo servicio podrás calificarlo aquí.</p>
+            }
+        </div>
+
+        @if (Model.EncuestaActiva != null)
+        {
+            @if (Model.EsCliente)
+            {
+                <a asp-controller="Opinion" asp-action="Index" class="pub-btn pub-btn--oscuro">Calificar mi servicio</a>
+            }
+            else if (!Model.EstaAutenticado)
+            {
+                <a asp-controller="Account" asp-action="Login" class="pub-btn pub-btn--oscuro">Iniciar sesión para calificar</a>
+            }
+            else if (User.IsInRole("Administrador"))
+            {
+                <div>
+                    <p>Estás con un usuario administrador: solo las cuentas de cliente pueden responder.</p>
+                    <a asp-controller="Encuestas" asp-action="Index" class="pub-btn pub-btn--oscuro">Administrar encuestas</a>
+                </div>
+            }
+            else
+            {
+                <p>Solo las cuentas de cliente pueden responder la encuesta.</p>
+            }
+        }
+        else if (User.IsInRole("Administrador"))
+        {
+            <div>
+                <p>No hay ninguna encuesta publicada. Publica una para que los clientes la vean aquí.</p>
+                <a asp-controller="Encuestas" asp-action="Index" class="pub-btn pub-btn--oscuro">Ir a Encuestas</a>
+            </div>
+        }
+    </div>
+</section>
+
+@* ===================== Fotos ===================== *@
+<section class="pub-seccion pub-seccion--claro" id="fotos">
+    <div class="pub-contenedor">
+        <h2 class="pub-titulo">El taller</h2>
+        <p class="pub-bajada">Así se ve el lugar donde cuidamos tu vehículo.</p>
+
+        <div class="pub-galeria">
+            @if (fotos.Count > 0)
+            {
+                @for (var i = 0; i < fotos.Count; i++)
+                {
+                    <figure class="pub-foto" data-extra="@(i >= FotosVisibles ? "true" : "false")" hidden="@(i >= FotosVisibles ? "hidden" : null)">
+                        <img src="@Url.Content("~" + fotos[i])" alt="Foto @(i + 1) del taller @t.Nombre" loading="lazy" />
+                    </figure>
+                }
+            }
+            else
+            {
+                @for (var i = 0; i < 5; i++)
+                {
+                    <div class="pub-foto pub-foto--vacia">Foto del taller</div>
+                }
+            }
+        </div>
+
+        @if (fotos.Count > FotosVisibles)
+        {
+            <p class="pub-galeria__mas">
+                <button type="button" class="pub-btn pub-btn--linea-oscura" id="verMasFotos">Ver todas las fotos (@fotos.Count)</button>
+            </p>
+        }
+    </div>
+</section>
+
+<div class="pub-cinta" aria-hidden="true"></div>
+
+@* ===================== Contacto y ubicación ===================== *@
+<section class="pub-seccion pub-seccion--oscuro" id="contacto">
+    <div class="pub-contenedor pub-contacto">
+        <div>
+            <h2 class="pub-titulo">Dónde estamos</h2>
+
+            <dl class="pub-datos">
+                @if (!string.IsNullOrWhiteSpace(t.Direccion))
+                {
+                    <div><dt>Dirección</dt><dd>@t.Direccion</dd></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.Telefono))
+                {
+                    <div><dt>Teléfono</dt><dd><a href="tel:@t.TelefonoLink">@t.Telefono</a></dd></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.UrlWhatsApp))
+                {
+                    <div><dt>WhatsApp</dt><dd><a href="@t.UrlWhatsApp" target="_blank" rel="noopener">Escribirnos por WhatsApp</a></dd></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.Correo))
+                {
+                    <div><dt>Correo</dt><dd><a href="mailto:@t.Correo">@t.Correo</a></dd></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.Facebook))
+                {
+                    <div><dt>Facebook</dt><dd><a href="@t.Facebook" target="_blank" rel="noopener">Visitar página</a></dd></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(t.Instagram))
+                {
+                    <div><dt>Instagram</dt><dd><a href="@t.Instagram" target="_blank" rel="noopener">Ver perfil</a></dd></div>
+                }
+            </dl>
+
+            @if (!string.IsNullOrWhiteSpace(t.UrlComoLlegar))
+            {
+                <a href="@t.UrlComoLlegar" target="_blank" rel="noopener" class="pub-btn pub-btn--naranja">Cómo llegar</a>
+            }
+        </div>
+
+        <div>
+            @if (!string.IsNullOrWhiteSpace(t.UrlMapaEmbed))
+            {
+                <iframe class="pub-mapa" src="@t.UrlMapaEmbed" title="Mapa con la ubicación del taller"
+                        loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            }
+            else
+            {
+                <div class="pub-mapa pub-mapa--vacio">
+                    <p>El mapa aparecerá cuando se configure la dirección del taller.</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var boton = document.getElementById('verMasFotos');
+            if (!boton) return;
+            boton.addEventListener('click', function () {
+                document.querySelectorAll('.pub-foto[data-extra="true"]').forEach(function (f) { f.hidden = false; });
+                boton.parentElement.remove();
+            });
+        })();
+    </script>
+}

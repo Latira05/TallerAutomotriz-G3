@@ -46,7 +46,7 @@
 <section class="modulos" id="modulos">
     <div class="modulos__titulo">
         <h2>Módulos del sistema</h2>
-        <span> 9 bahías · 7 activas</span>
+        <span>9 bahías · 9 activas</span>
     </div>
 
     <div class="grilla-modulos">
@@ -63,7 +63,7 @@
             <p>Registro de clientes, datos de contacto y código de cliente frecuente.</p>
             <span class="modulo-card__enlace">Entrar →</span>
         </a>
-       
+
 
         <a asp-controller="Vehiculos" asp-action="Index" class="modulo-card modulo-card--activa">
             <span class="modulo-card__bahia">BAHÍA 03</span>
@@ -93,19 +93,22 @@
             <span class="modulo-card__enlace">Entrar →</span>
         </a>
 
-        <div class="modulo-card modulo-card--pendiente">
+        <a asp-controller="Inicio" asp-action="Index" asp-fragment="aprende" class="modulo-card modulo-card--activa">
             <span class="modulo-card__bahia">BAHÍA 07</span>
-            <h3>Membresías y cartera</h3>
-            <p>Código BP, precios diferenciados y estado de membresía.</p>
-            <span class="modulo-card__enlace">Próximamente</span>
-        </div>
+            <h3>Cursos y videos</h3>
+            <p>Catálogo de cursos y acceso a video pagado (vista del cliente).</p>
+            <span class="modulo-card__enlace">Entrar →</span>
+        </a>
 
-        <div class="modulo-card modulo-card--pendiente">
-            <span class="modulo-card__bahia">BAHÍA 08</span>
-            <h3>Cursos</h3>
-            <p>Catálogo de cursos y acceso a video pagado.</p>
-            <span class="modulo-card__enlace">Próximamente</span>
-        </div>
+        @if (User.IsInRole("Administrador"))
+        {
+            <a asp-controller="Encuestas" asp-action="Index" class="modulo-card modulo-card--activa">
+                <span class="modulo-card__bahia">BAHÍA 08</span>
+                <h3>Encuestas</h3>
+                <p>Encuestas de satisfacción, resultados y ponderaciones por servicio.</p>
+                <span class="modulo-card__enlace">Entrar →</span>
+            </a>
+        }
 
         <div class="modulo-card modulo-card--activa">
             <span class="modulo-card__bahia">BAHÍA 09</span>

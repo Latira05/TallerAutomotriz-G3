@@ -45,11 +45,13 @@
                 <label asp-for="RolId"></label>
                 <select asp-for="RolId">
                     <option value="">Selecciona un rol…</option>
-                    @foreach (var rol in Model.RolesDisponibles)
+                    @* Los clientes se registran desde el módulo Clientes, que también crea su perfil *@
+                    @foreach (var rol in Model.RolesDisponibles.Where(r => r.NombreRol != "Cliente"))
                     {
                         <option value="@rol.RolId">@rol.NombreRol</option>
                     }
                 </select>
+                <span class="ayuda">Para registrar clientes usa el módulo Clientes.</span>
                 <span asp-validation-for="RolId" class="validacion"></span>
             </div>
 

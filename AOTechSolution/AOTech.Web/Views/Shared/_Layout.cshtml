@@ -40,7 +40,7 @@
 
     <header class="topbar">
         <div class="topbar__inner">
-            <a asp-controller="Home"
+            <a asp-controller="Inicio"
                asp-action="Index"
                class="marca">A<span>.</span>O TECH</a>
 
@@ -119,18 +119,15 @@
                             </a>
                         </li>
                     }
+
                     @if (esAdmin)
                     {
                         <li><a asp-controller="Repuestos" asp-action="Index" class="@(controlador == "Repuestos" || controlador == "Movimientos" ? "activo" : "")">Inventario</a></li>
+                        <li><a asp-controller="Encuestas" asp-action="Index" class="@(controlador == "Encuestas" ? "activo" : "")">Encuestas</a></li>
                     }
                     else if (esMecanico)
                     {
                         <li><a asp-controller="Movimientos" asp-action="Salida" class="@(controlador == "Movimientos" ? "activo" : "")">Salida de repuestos</a></li>
-                    }
-
-                    @if (User?.IsInRole("Administrador") == true || User?.IsInRole("Recepcionista") == true)
-                    {
-                        <li><a asp-controller="OrdenesServicio" asp-action="Index">Órdenes de Servicio</a></li>
                     }
 
                     @if (User?.Identity?.IsAuthenticated == true)
