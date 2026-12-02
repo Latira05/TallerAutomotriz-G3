@@ -40,19 +40,28 @@
              class="alerta alerta--error">
         </div>
 
-        <div class="campo">
-            <label asp-for="ClienteId"></label>
+        <!-- CLIENTE -->
+        @if (User.IsInRole("Cliente"))
+        {
+            <input type="hidden" asp-for="ClienteId" />
+        }
+        else
+        {
+            <div class="campo">
+                <label asp-for="ClienteId"></label>
 
-            <select asp-for="ClienteId"
-                    asp-items="Model.Clientes"
-                    class="form-control">
-                <option value="">Seleccione un cliente</option>
-            </select>
+                <select asp-for="ClienteId"
+                        asp-items="Model.Clientes"
+                        class="form-control">
+                    <option value="">Seleccione un cliente</option>
+                </select>
 
-            <span asp-validation-for="ClienteId"
-                  class="text-danger"></span>
-        </div>
+                <span asp-validation-for="ClienteId"
+                      class="text-danger"></span>
+            </div>
+        }
 
+        <!-- VEHÍCULO -->
         <div class="campo">
             <label asp-for="VehiculoId"></label>
 
@@ -66,6 +75,7 @@
                   class="text-danger"></span>
         </div>
 
+        <!-- SERVICIO -->
         <div class="campo">
             <label asp-for="ServicioId"></label>
 
@@ -84,6 +94,7 @@
             </small>
         </div>
 
+        <!-- FECHA -->
         <div class="campo">
             <label asp-for="FechaSolicitada"></label>
 
@@ -96,6 +107,7 @@
                   class="text-danger"></span>
         </div>
 
+        <!-- HORA -->
         <div class="campo">
             <label asp-for="HoraSolicitada"></label>
 
@@ -113,6 +125,7 @@
             </small>
         </div>
 
+        <!-- NOTAS -->
         <div class="campo">
             <label asp-for="Notas"></label>
 
@@ -126,6 +139,7 @@
                   class="text-danger"></span>
         </div>
 
+        <!-- ACCIONES -->
         <div class="celda-acciones">
 
             <button type="submit" class="btn btn--primario">
