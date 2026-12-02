@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AOTech.Web.Controllers
 {
     // TEMPORALMENTE DESACTIVADO PARA PRUEBAS
-    // [Authorize(Roles = "Administrador,Recepcionista")]
+    [Authorize(Roles = "Administrador,Recepcionista")]
     public class CitasController : Controller
     {
         private readonly AOTechDbContext _contexto;
@@ -315,17 +315,62 @@ namespace AOTech.Web.Controllers
         {
             var modelo = new CrearCitaViewModel();
 
+            // Si es cliente, identificarlo mediante su sesión
+            if (User.IsInRole("Cliente"))
+            {
+                var usuarioIdClaim = User.FindFirst(
+                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(usuarioIdClaim, out int usuarioId))
+                    return Forbid();
+
+                var cliente = await _contexto.Clientes
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(c =>
+                        c.UsuarioId == usuarioId &&
+                        c.EstaActivo);
+
+                if (cliente == null)
+                    return NotFound("No se encontró el cliente asociado a esta cuenta.");
+
+                modelo.ClienteId = cliente.ClienteId;
+            }
+
             await CargarListasCrearCita(modelo);
 
             return View(modelo);
         }
 
+
         // AGENDAR CITA - GUARDAR
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Crear(
-            CrearCitaViewModel modelo)
+        public async Task<IActionResult> Crear(CrearCitaViewModel modelo)
         {
+            // PRIVACIDAD: identificar al cliente mediante su sesión
+            if (User.IsInRole("Cliente"))
+            {
+                var usuarioIdClaim = User.FindFirst(
+                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(usuarioIdClaim, out int usuarioId))
+                    return Forbid();
+
+                var clienteSesion = await _contexto.Clientes
+                    .FirstOrDefaultAsync(c =>
+                        c.UsuarioId == usuarioId &&
+                        c.EstaActivo);
+
+                if (clienteSesion == null)
+                    return NotFound(
+                        "No se encontró el cliente asociado a esta cuenta.");
+
+                // Sobrescribir cualquier ClienteId enviado desde el formulario
+                modelo.ClienteId = clienteSesion.ClienteId;
+
+                ModelState.Remove(nameof(modelo.ClienteId));
+            }
+
             // Comprobar que los datos sean válidos
             if (!ModelState.IsValid)
             {
@@ -455,11 +500,32 @@ namespace AOTech.Web.Controllers
 
         // CARGAR LISTAS DEL FORMULARIO
         private async Task CargarListasCrearCita(
-            CrearCitaViewModel modelo)
+    CrearCitaViewModel modelo)
         {
-            modelo.Clientes = await _contexto.Clientes
+            // CONSULTAR CLIENTES
+            var consultaClientes = _contexto.Clientes
                 .AsNoTracking()
-                .Where(c => c.EstaActivo)
+                .Where(c => c.EstaActivo);
+
+            // Si es cliente, mostrar únicamente su registro
+            if (User.IsInRole("Cliente"))
+            {
+                var usuarioIdClaim = User.FindFirst(
+                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                if (int.TryParse(usuarioIdClaim, out int usuarioId))
+                {
+                    consultaClientes = consultaClientes
+                        .Where(c => c.UsuarioId == usuarioId);
+                }
+                else
+                {
+                    consultaClientes = consultaClientes
+                        .Where(c => false);
+                }
+            }
+
+            modelo.Clientes = await consultaClientes
                 .OrderBy(c => c.ClienteId)
                 .Select(c => new SelectListItem
                 {
@@ -468,9 +534,20 @@ namespace AOTech.Web.Controllers
                 })
                 .ToListAsync();
 
-            modelo.Vehiculos = await _contexto.Vehiculos
+
+            // CONSULTAR VEHÍCULOS
+            var consultaVehiculos = _contexto.Vehiculos
                 .AsNoTracking()
-                .Where(v => v.EstaActivo)
+                .Where(v => v.EstaActivo);
+
+            // Si es cliente, mostrar únicamente sus vehículos
+            if (User.IsInRole("Cliente"))
+            {
+                consultaVehiculos = consultaVehiculos
+                    .Where(v => v.ClienteId == modelo.ClienteId);
+            }
+
+            modelo.Vehiculos = await consultaVehiculos
                 .OrderBy(v => v.Placa)
                 .Select(v => new SelectListItem
                 {
@@ -480,6 +557,8 @@ namespace AOTech.Web.Controllers
                 })
                 .ToListAsync();
 
+
+            // CONSULTAR SERVICIOS
             modelo.Servicios = await _contexto.CatalogoServicios
                 .AsNoTracking()
                 .Where(s => s.EstaActivo)

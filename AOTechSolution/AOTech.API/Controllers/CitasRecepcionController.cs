@@ -8,7 +8,7 @@ namespace AOTech.API.Controllers
     [ApiController]
     [Route("api/CitasRecepcion")]
     // TEMPORALMENTE DESACTIVADO PARA PRUEBAS
-    // [Authorize(Roles = "Administrador,Recepcionista")]
+    [Authorize(Roles = "Administrador,Recepcionista")]
     public class CitasRecepcionController : ControllerBase
     {
         private readonly AOTechDbContext _contexto;
