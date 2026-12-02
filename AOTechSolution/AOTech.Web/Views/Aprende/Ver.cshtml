@@ -1,0 +1,30 @@
+﻿@model AOTech.Web.Models.VerVideoViewModel
+
+@{
+    Layout = "_LayoutCliente";
+    ViewData["Title"] = Model.Titulo;
+}
+
+<section class="pub-interior">
+    <div class="pub-contenedor">
+        <a asp-controller="Inicio" asp-action="Index" asp-fragment="aprende" class="pub-volver">Volver a los videos</a>
+
+        <h1>@Model.Titulo</h1>
+        <p class="pub-bajada">@(Model.CursoTitulo + (Model.DuracionMinutos.HasValue ? $" ({Model.DuracionMinutos} min)" : ""))</p>
+
+        @if (Model.Tipo == "video")
+        {
+            <video class="pub-reproductor" controls controlsList="nodownload" preload="metadata" src="@Model.Url"></video>
+        }
+        else if (Model.Tipo == "iframe")
+        {
+            <iframe class="pub-reproductor" src="@Model.Url" title="@Model.Titulo"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        }
+        else
+        {
+            <div class="pub-alerta pub-alerta--error">El enlace de este video no es válido. Avísale al taller para que lo corrija.</div>
+        }
+    </div>
+</section>

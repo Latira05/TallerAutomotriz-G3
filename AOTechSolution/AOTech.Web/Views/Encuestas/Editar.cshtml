@@ -1,0 +1,69 @@
+﻿@model AOTech.Web.Models.EncuestaFormViewModel
+
+@{
+    ViewData["Title"] = "Editar encuesta";
+    var erroresGenerales = ViewData.ModelState.TryGetValue(string.Empty, out var entrada)
+        ? entrada!.Errors.Select(e => e.ErrorMessage).ToList()
+        : new List<string>();
+}
+
+<section class="seccion">
+    <div class="seccion__cabecera">
+        <div>
+            <h1>Editar encuesta</h1>
+            <p>Cambia el título o, si todavía no tiene respuestas, el tipo de calificación.</p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form asp-action="Editar" method="post">
+            <input type="hidden" asp-for="EncuestaId" />
+
+            @if (erroresGenerales.Count > 0)
+            {
+                <div class="alerta alerta--error">@string.Join(" ", erroresGenerales)</div>
+            }
+
+            <div class="campo">
+                <label asp-for="Titulo"></label>
+                <input asp-for="Titulo" autocomplete="off" />
+                <span asp-validation-for="Titulo" class="validacion"></span>
+            </div>
+
+            <div class="campo">
+                <label for="TipoCalificacion">Tipo de calificación</label>
+
+                @if (Model.TipoBloqueado)
+                {
+                    @* Con respuestas ya registradas no se puede cambiar la escala: falsearía los resultados.
+                       El select deshabilitado no se envía, por eso el valor viaja en el campo oculto. *@
+                    <input type="hidden" asp-for="TipoCalificacion" />
+                    <select id="TipoCalificacion" disabled>
+                        <option value="Estrellas" selected="@(Model.TipoCalificacion == "Estrellas")">Estrellas (1 a 5)</option>
+                        <option value="Numerica" selected="@(Model.TipoCalificacion == "Numerica")">Escala numérica (1 a 10)</option>
+                    </select>
+                    <span class="ayuda">Esta encuesta ya tiene respuestas, así que su tipo de calificación no se puede cambiar.</span>
+                }
+                else
+                {
+                    <select asp-for="TipoCalificacion">
+                        <option value="Estrellas">Estrellas (1 a 5)</option>
+                        <option value="Numerica">Escala numérica (1 a 10)</option>
+                    </select>
+                    <span asp-validation-for="TipoCalificacion" class="validacion"></span>
+                }
+            </div>
+
+            <div class="form-acciones">
+                <button type="submit" class="btn btn--primario">Guardar cambios</button>
+                <a asp-action="Index" class="btn btn--fantasma">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

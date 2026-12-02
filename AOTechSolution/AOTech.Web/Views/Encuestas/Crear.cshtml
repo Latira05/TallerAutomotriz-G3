@@ -1,0 +1,53 @@
+﻿@model AOTech.Web.Models.EncuestaFormViewModel
+
+@{
+    ViewData["Title"] = "Nueva encuesta";
+    var erroresGenerales = ViewData.ModelState.TryGetValue(string.Empty, out var entrada)
+        ? entrada!.Errors.Select(e => e.ErrorMessage).ToList()
+        : new List<string>();
+}
+
+<section class="seccion">
+    <div class="seccion__cabecera">
+        <div>
+            <h1>Nueva encuesta</h1>
+            <p>Se crea como borrador. Cuando la publiques, los clientes podrán calificar el servicio recibido.</p>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form asp-action="Crear" method="post">
+            @if (erroresGenerales.Count > 0)
+            {
+                <div class="alerta alerta--error">@string.Join(" ", erroresGenerales)</div>
+            }
+
+            <div class="campo">
+                <label asp-for="Titulo"></label>
+                <input asp-for="Titulo" autocomplete="off" placeholder="Ej. Satisfacción con el servicio recibido" />
+                <span asp-validation-for="Titulo" class="validacion"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="TipoCalificacion"></label>
+                <select asp-for="TipoCalificacion">
+                    <option value="Estrellas">Estrellas (1 a 5)</option>
+                    <option value="Numerica">Escala numérica (1 a 10)</option>
+                </select>
+                <span class="ayuda">Una vez que la encuesta tenga respuestas, el tipo ya no se podrá cambiar.</span>
+                <span asp-validation-for="TipoCalificacion" class="validacion"></span>
+            </div>
+
+            <div class="form-acciones">
+                <button type="submit" class="btn btn--primario">Crear encuesta</button>
+                <a asp-action="Index" class="btn btn--fantasma">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
