@@ -1,0 +1,62 @@
+﻿@{
+    var estaAutenticado = User?.Identity?.IsAuthenticated == true;
+    var esPersonal = User?.IsInRole("Administrador") == true
+                  || User?.IsInRole("Recepcionista") == true
+                  || User?.IsInRole("Mecanico") == true;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — A.O Tech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/cliente.css" asp-append-version="true" />
+</head>
+<body>
+
+    <header class="pub-cabecera">
+        <div class="pub-contenedor pub-cabecera__interior">
+            <a asp-controller="Inicio" asp-action="Index" class="pub-marca">A<span>.</span>O TECH</a>
+
+            <nav class="pub-nav" aria-label="Secciones del sitio">
+                <a asp-controller="Inicio" asp-action="Index" asp-fragment="servicios">Servicios</a>
+                <a asp-controller="Inicio" asp-action="Index" asp-fragment="aprende">Aprende</a>
+                <a asp-controller="Inicio" asp-action="Index" asp-fragment="opinion">Tu opinión</a>
+                <a asp-controller="Inicio" asp-action="Index" asp-fragment="contacto">Contacto</a>
+            </nav>
+
+            <div class="pub-sesion">
+                @if (estaAutenticado)
+                {
+                    <span class="pub-sesion__nombre">@User!.Identity!.Name</span>
+                    @if (esPersonal)
+                    {
+                        <a asp-controller="Home" asp-action="Index">Ir al panel</a>
+                    }
+                    <a asp-controller="Account" asp-action="Logout">Cerrar sesión</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="pub-btn pub-btn--naranja pub-btn--chico">Iniciar sesión</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="pub-pie">
+        <div class="pub-contenedor pub-pie__interior">
+            <span>A.O Tech, taller automotriz</span>
+            <span>&copy; @DateTime.Now.Year</span>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

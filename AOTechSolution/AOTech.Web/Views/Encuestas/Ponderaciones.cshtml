@@ -1,0 +1,88 @@
+﻿@model AOTech.Web.Models.PonderacionesViewModel
+
+@{
+    ViewData["Title"] = "Ponderaciones";
+}
+
+<section class="seccion">
+    <div class="seccion__cabecera">
+        <div>
+            <h1>Ponderaciones por servicio</h1>
+            <p>
+                Define cuánto pesa cada servicio en el promedio ponderado. Una respuesta pesa el promedio de los pesos
+                de los servicios de su orden (o 1 si no tiene orden). Ejemplo: una reparación de motor con peso 3
+                influye el triple que un lavado con peso 1.
+            </p>
+        </div>
+        <div class="acciones-cabecera">
+            <a asp-action="Index" class="btn btn--fantasma">Volver</a>
+        </div>
+    </div>
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alerta alerta--exito">@TempData["Exito"]</div>
+    }
+
+    <div class="form-card form-card--ancha">
+        <form asp-action="Ponderaciones" method="post">
+            <div asp-validation-summary="ModelOnly" class="alerta alerta--error"></div>
+
+            @if (Model.Servicios.Count == 0)
+            {
+                <p class="ayuda">No hay servicios registrados todavía.</p>
+            }
+            else
+            {
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Servicio</th>
+                            <th>Estado</th>
+                            <th class="num">Peso (0.1 a 10)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Servicios.Count; i++)
+                        {
+                            <tr>
+                                <td class="celda-titulo">
+                                    @Model.Servicios[i].Nombre
+                                    <input type="hidden" asp-for="Servicios[i].ServicioId" />
+                                    <input type="hidden" asp-for="Servicios[i].Nombre" />
+                                </td>
+                                <td>
+                                    @if (Model.Servicios[i].EstaActivo)
+                                    {
+                                        <span class="pastilla pastilla--activo">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="pastilla pastilla--neutra">Inactivo</span>
+                                    }
+                                    <input type="hidden" name="Servicios[@i].EstaActivo" value="@(Model.Servicios[i].EstaActivo ? "true" : "false")" />
+                                </td>
+                                <td class="num">
+                                    <input asp-for="Servicios[i].Peso" type="number" step="0.1" min="0.1" max="10"
+                                           class="input-peso" inputmode="decimal" />
+                                    <span asp-validation-for="Servicios[i].Peso" class="validacion"></span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            <div class="form-acciones">
+                <button type="submit" class="btn btn--primario">Guardar ponderaciones</button>
+                <a asp-action="Index" class="btn btn--fantasma">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

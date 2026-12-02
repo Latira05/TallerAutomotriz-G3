@@ -874,3 +874,141 @@ table.tabla {
         margin-bottom: 0;
         line-height: 1.6;
     }
+
+/* ===== Encuestas (admin) — pegar al FINAL de wwwroot/css/site.css ===== */
+.acciones-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+/* Clases que usan las vistas de Encuestas y que no existían en site.css */
+.pastilla--neutra {
+    background: var(--surface-2);
+    color: var(--text-muted);
+}
+
+.celda-titulo {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.celda-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.tabla th.num, .tabla td.num {
+    text-align: right;
+}
+
+.celda-acciones form {
+    display: inline;
+    margin: 0;
+}
+
+.resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.resumen-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+}
+
+.resumen-card--destacada {
+    border-color: var(--accent);
+    box-shadow: inset 0 3px 0 var(--accent);
+}
+
+.resumen-card__etiqueta {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.resumen-card__valor {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+    .resumen-card__valor small {
+        font-size: 1rem;
+        color: var(--text-muted);
+    }
+
+.resumen-card__sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.panel {
+    margin-bottom: 24px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+}
+
+    .panel h2 {
+        margin: 0 0 16px;
+        font-size: 1.1rem;
+    }
+
+.barras {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.barra-fila {
+    display: grid;
+    grid-template-columns: 2rem 1fr 7rem;
+    gap: 12px;
+    align-items: center;
+}
+
+.barra-fila__valor {
+    font-family: var(--font-mono);
+    text-align: right;
+}
+
+.barra-fila__dato {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.barra {
+    height: 14px;
+    background: var(--surface-2);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+}
+
+.barra__relleno {
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-s);
+}
+
+.form-card--ancha {
+    max-width: 760px;
+}
+
+.input-peso {
+    width: 6rem;
+    text-align: right;
+}
