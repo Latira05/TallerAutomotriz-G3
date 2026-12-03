@@ -1,0 +1,102 @@
+﻿@model AOTech.Web.Models.OpinionViewModel
+
+@{
+    Layout = "_LayoutCliente";
+    ViewData["Title"] = "Califica tu servicio";
+}
+
+<section class="pub-interior">
+    <div class="pub-contenedor">
+        <a asp-controller="Inicio" asp-action="Index" class="pub-volver">Volver al inicio</a>
+
+        <h1>Califica tu servicio</h1>
+
+        @if (TempData["Exito"] != null)
+        {
+            <div class="pub-alerta pub-alerta--exito">@TempData["Exito"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="pub-alerta pub-alerta--error">@TempData["Error"]</div>
+        }
+
+        @if (!Model.HayEncuesta)
+        {
+            <div class="pub-panel">
+                <p>Por ahora no hay una encuesta abierta. Vuelve después de tu próximo servicio.</p>
+            </div>
+        }
+        else if (Model.SinPerfilCliente)
+        {
+            <div class="pub-panel">
+                <p>No encontramos tu perfil de cliente. Escríbenos para revisarlo y poder recibir tu calificación.</p>
+            </div>
+        }
+        else if (Model.YaRespondioTodo)
+        {
+            <div class="pub-panel">
+                <p>Ya calificaste todo lo que está disponible. Cuando finalicemos otro servicio podrás calificarlo aquí.</p>
+                <a asp-controller="Inicio" asp-action="Index" class="pub-btn pub-btn--linea-oscura">Volver al inicio</a>
+            </div>
+        }
+        else
+        {
+            <p class="pub-bajada">@Model.Titulo. Tus respuestas nos ayudan a mejorar el servicio.</p>
+
+            <form asp-action="Enviar" method="post" class="pub-panel">
+                <input type="hidden" asp-for="EncuestaId" />
+
+                <div class="pub-campo">
+                    <label asp-for="Objetivo"></label>
+                    <select asp-for="Objetivo">
+                        <option value="">Selecciona una opción…</option>
+                        @foreach (var opcion in Model.Opciones)
+                        {
+                            <option value="@opcion.Valor">@opcion.Etiqueta</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Objetivo" class="pub-error-campo"></span>
+                </div>
+
+                <div class="pub-campo">
+                    <span class="pub-etiqueta" id="etiqueta-calificacion">Tu calificación</span>
+
+                    @if (Model.EsEstrellas)
+                    {
+                        <div class="pub-estrellas" role="radiogroup" aria-labelledby="etiqueta-calificacion">
+                            @for (var i = Model.Maximo; i >= 1; i--)
+                            {
+                                <input type="radio" asp-for="Calificacion" value="@i" id="cal-@i" />
+                                <label for="cal-@i" title="@i de @Model.Maximo"><span class="pub-sr">@i de @Model.Maximo</span></label>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="pub-numeros" role="radiogroup" aria-labelledby="etiqueta-calificacion">
+                            @for (var i = 1; i <= Model.Maximo; i++)
+                            {
+                                <input type="radio" asp-for="Calificacion" value="@i" id="cal-@i" />
+                                <label for="cal-@i">@i</label>
+                            }
+                        </div>
+                        <div class="pub-extremos">
+                            <span>1: muy insatisfecho</span>
+                            <span>@Model.Maximo: muy satisfecho</span>
+                        </div>
+                    }
+
+                    <span asp-validation-for="Calificacion" class="pub-error-campo"></span>
+                </div>
+
+                <div class="pub-campo">
+                    <label asp-for="Comentarios"></label>
+                    <textarea asp-for="Comentarios" rows="4" maxlength="500"></textarea>
+                    <span asp-validation-for="Comentarios" class="pub-error-campo"></span>
+                </div>
+
+                <button type="submit" class="pub-btn pub-btn--naranja">Enviar calificación</button>
+            </form>
+        }
+    </div>
+</section>

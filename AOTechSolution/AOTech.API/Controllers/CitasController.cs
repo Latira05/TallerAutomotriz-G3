@@ -10,7 +10,7 @@ namespace AOTech.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     //desactivado por prueba
-    //[Authorize(Roles = "Cliente")]
+    [Authorize(Roles = "Cliente")]
     public class CitasController : ControllerBase
     {
         private readonly AOTechDbContext _contexto;

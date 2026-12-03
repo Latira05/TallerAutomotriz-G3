@@ -43,7 +43,7 @@ public class AccountController : Controller
 
         if (usuario == null || !usuario.EstaActivo)
         {
-            ModelState.AddModelError(string.Empty, "Nombre de usuario o contrase�a incorrectos.");
+            ModelState.AddModelError(string.Empty, "Nombre de usuario o contraseña incorrectos.");
             return View(modelo);
         }
 
@@ -52,7 +52,7 @@ public class AccountController : Controller
 
         if (!CryptographicOperations.FixedTimeEquals(computedHash, usuario.ContrasenaHash))
         {
-            ModelState.AddModelError(string.Empty, "Nombre de usuario o contrase�a incorrectos.");
+            ModelState.AddModelError(string.Empty, "Nombre de usuario o contraseña incorrectos.");
             return View(modelo);
         }
 
@@ -73,9 +73,16 @@ public class AccountController : Controller
 
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
+        // Si venía de una página concreta (por ejemplo, un video o la encuesta), vuelve ahí
         if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
             return LocalRedirect(returnUrl);
+        }
+
+        // Los clientes van al sitio público; el personal del taller, al panel
+        if (usuario.Rol?.NombreRol == "Cliente")
+        {
+            return RedirectToAction("Index", "Inicio");
         }
 
         return RedirectToAction("Index", "Home");
@@ -84,8 +91,13 @@ public class AccountController : Controller
     [HttpGet]
     public async Task<IActionResult> Logout()
     {
+        var eraCliente = User.IsInRole("Cliente");
+
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return RedirectToAction("Login", "Account");
+
+        return eraCliente
+            ? RedirectToAction("Index", "Inicio")
+            : RedirectToAction("Login", "Account");
     }
 
     [HttpGet]

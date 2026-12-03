@@ -10,15 +10,30 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+var cadena = builder.Configuration.GetConnectionString("AOTechBD")
+    ?? throw new InvalidOperationException("Falta la cadena de conexi贸n 'AOTechBD'. Config煤rala con user-secrets (local) o en las variables de entorno del servidor.");
+
 builder.Services.AddDbContext<AOTechDbContext>(opciones =>
-    opciones.UseSqlServer(builder.Configuration.GetConnectionString("AOTechBD")));
+    opciones.UseSqlServer(cadena));
 
 // Cliente HTTP para consumir AOTech.API
+var apiBaseUrl = builder.Configuration["ApiBaseUrl"]
+    ?? throw new InvalidOperationException("Falta 'ApiBaseUrl' (direcci贸n de AOTech.API, con / al final).");
+var apiKey = builder.Configuration["ApiKey"];
+
 builder.Services.AddHttpClient("AOTechApi", cliente =>
 {
-    cliente.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!);
+    cliente.BaseAddress = new Uri(apiBaseUrl);
+
+    // Clave compartida con la API: sin ella, la API publicada rechaza las solicitudes
+    if (!string.IsNullOrWhiteSpace(apiKey))
+    {
+        cliente.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
+    }
 });
-// Autenticaci髇 por cookies
+
+// Autenticaci贸n por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -42,12 +57,13 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-// A馻dido middleware de autenticaci髇
+// A帽adido middleware de autenticaci贸n
 app.UseAuthentication();
 app.UseAuthorization();
 
+// La p谩gina de entrada es el sitio p煤blico (Inicio); el panel interno es /Home
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Inicio}/{action=Index}/{id?}");
 
 app.Run();

@@ -1,0 +1,99 @@
+﻿@model List<AOTech.Web.Models.EncuestaListaViewModel>
+
+@{
+    ViewData["Title"] = "Encuestas";
+}
+
+<section class="seccion">
+    <div class="seccion__cabecera">
+        <div>
+            <h1>Encuestas de satisfacción</h1>
+            <p>Crea encuestas, publícalas para que los clientes las respondan y revisa los resultados. Solo una encuesta puede estar activa a la vez.</p>
+        </div>
+        <div class="acciones-cabecera">
+            <a asp-action="Ponderaciones" class="btn btn--fantasma">Ponderaciones</a>
+            <a asp-controller="Inicio" asp-action="Index" class="btn btn--fantasma">Ver sitio público</a>
+            <a asp-action="Crear" class="btn btn--primario">Nueva encuesta</a>
+        </div>
+    </div>
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alerta alerta--exito">@TempData["Exito"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alerta alerta--error">@TempData["Error"]</div>
+    }
+
+    <div class="tabla-wrap">
+        @if (Model.Count == 0)
+        {
+            <div class="tabla-vacia">
+                <strong>Todavía no hay encuestas</strong>
+                <text>Crea la primera y publícala para que los clientes puedan calificar el servicio.</text>
+            </div>
+        }
+        else
+        {
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th>Encuesta</th>
+                        <th>Estado</th>
+                        <th class="num">Respuestas</th>
+                        <th class="num">Promedio</th>
+                        <th>Creada</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="celda-titulo">@e.Titulo</div>
+                                <div class="celda-sub">@AOTech.Web.Models.EscalaCalificacion.Descripcion(e.TipoCalificacion)</div>
+                            </td>
+                            <td>
+                                @if (e.EstaPublicada)
+                                {
+                                    <span class="pastilla pastilla--activo">Publicada</span>
+                                }
+                                else
+                                {
+                                    <span class="pastilla pastilla--neutra">Borrador</span>
+                                }
+                            </td>
+                            <td class="num celda-mono">@e.TotalRespuestas</td>
+                            <td class="num celda-mono">@(e.Promedio.HasValue ? $"{e.Promedio.Value:0.00} / {e.Maximo}" : "—")</td>
+                            <td class="celda-mono">@e.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="celda-acciones">
+                                    <a asp-action="Resultados" asp-route-id="@e.EncuestaId" class="btn btn--fantasma btn--pequeno">Resultados</a>
+                                    <a asp-action="Editar" asp-route-id="@e.EncuestaId" class="btn btn--fantasma btn--pequeno">Editar</a>
+                                    <form asp-action="CambiarPublicacion" method="post">
+                                        <input type="hidden" name="id" value="@e.EncuestaId" />
+                                        @* Texto "true"/"false": un bool directo en el atributo se omite o se escribe como value="value". *@
+                                        <input type="hidden" name="publicar" value="@(e.EstaPublicada ? "false" : "true")" />
+                                        @if (e.EstaPublicada)
+                                        {
+                                            <button type="submit" class="btn btn--peligro btn--pequeno"
+                                                    onclick="return confirm('¿Despublicar esta encuesta? Los clientes ya no podrán responderla.');">
+                                                Despublicar
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn--primario btn--pequeno">Publicar</button>
+                                        }
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>
