@@ -1,6 +1,5 @@
 ﻿@{
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
-    var puedeVerClientes = User?.IsInRole("Administrador") == true || User?.IsInRole("Recepcionista") == true;
     var esAdmin = User?.IsInRole("Administrador") == true;
     var esMecanico = User?.IsInRole("Mecanico") == true;
 
@@ -41,7 +40,7 @@
 
     <header class="topbar">
         <div class="topbar__inner">
-            <a asp-controller="Home"
+            <a asp-controller="Inicio"
                asp-action="Index"
                class="marca">A<span>.</span>O TECH</a>
 
@@ -123,6 +122,7 @@
                     @if (esAdmin)
                     {
                         <li><a asp-controller="Repuestos" asp-action="Index" class="@(controlador == "Repuestos" || controlador == "Movimientos" ? "activo" : "")">Inventario</a></li>
+                        <li><a asp-controller="Encuestas" asp-action="Index" class="@(controlador == "Encuestas" ? "activo" : "")">Encuestas</a></li>
                     }
                     else if (esMecanico)
                     {
