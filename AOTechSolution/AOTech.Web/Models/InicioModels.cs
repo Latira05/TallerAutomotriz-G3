@@ -8,10 +8,12 @@ public class TallerInfo
     public string Eslogan { get; set; } = "Mantenimiento claro para tu vehículo.";
     public string Descripcion { get; set; } = "Diagnóstico, mantenimiento y reparación, con seguimiento de cada orden de servicio.";
     public string Telefono { get; set; } = "";
-    public string WhatsApp { get; set; } = "";          // solo dígitos con código de país, ej. 50688887777
+    public string WhatsApp { get; set; } = "";          
     public string Correo { get; set; } = "";
     public string Direccion { get; set; } = "";
     public string MapaEmbedUrl { get; set; } = "";      // opcional: el src del iframe de Google Maps
+    public string Latitud { get; set; } = "";           // opcional: ej. 9.993473 (para el botón "Cómo llegar")
+    public string Longitud { get; set; } = "";          // opcional: ej. -84.111321
     public string Facebook { get; set; } = "";
     public string Instagram { get; set; } = "";
     public string Moneda { get; set; } = "$";
@@ -34,10 +36,22 @@ public class TallerInfo
         : !string.IsNullOrWhiteSpace(Direccion) ? "https://www.google.com/maps?q=" + Uri.EscapeDataString(Direccion) + "&output=embed"
         : "";
 
-    public string UrlComoLlegar =>
-        string.IsNullOrWhiteSpace(Direccion)
-            ? ""
-            : "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(Direccion);
+    // Prioridad: coordenadas (exactas) > dirección escrita. Con coordenadas, Maps abre el punto exacto.
+    public string UrlComoLlegar
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(Latitud) && !string.IsNullOrWhiteSpace(Longitud))
+            {
+                return "https://www.google.com/maps/dir/?api=1&destination="
+                    + Uri.EscapeDataString(Latitud.Trim() + "," + Longitud.Trim());
+            }
+
+            return string.IsNullOrWhiteSpace(Direccion)
+                ? ""
+                : "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(Direccion);
+        }
+    }
 }
 
 public class InicioViewModel
