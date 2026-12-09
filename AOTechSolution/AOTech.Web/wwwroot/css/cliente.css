@@ -907,3 +907,22 @@ p {
     margin: 24px 0 0;
     text-align: center;
 }
+
+/* ---- Logo en el encabezado del sitio público ---- */
+.pub-marca {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+}
+
+.pub-marca__img {
+    height: 52px;
+    width: auto;
+    display: block;
+}
+
+@media (max-width: 640px) {
+    .pub-marca__img {
+        height: 44px;
+    }
+}

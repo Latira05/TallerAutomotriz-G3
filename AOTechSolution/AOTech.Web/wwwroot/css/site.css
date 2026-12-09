@@ -1012,3 +1012,38 @@ table.tabla {
     width: 6rem;
     text-align: right;
 }
+
+/* ---- Logo ---- */
+.marca {
+    align-items: center;
+    line-height: 0;
+}
+
+.marca__img {
+    height: 44px;
+    width: auto;
+    display: block;
+}
+
+@media (max-width: 640px) {
+    .marca__img {
+        height: 38px;
+    }
+}
+/* ---- Logo en el encabezado del panel interno ---- */
+.marca {
+    align-items: center;
+    line-height: 0;
+}
+
+.marca__img {
+    height: 44px;
+    width: auto;
+    display: block;
+}
+
+@media (max-width: 640px) {
+    .marca__img {
+        height: 38px;
+    }
+}

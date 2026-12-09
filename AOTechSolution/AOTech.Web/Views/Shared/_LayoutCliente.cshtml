@@ -13,13 +13,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="~/img/favicon.png" />
     <link rel="stylesheet" href="~/css/cliente.css" asp-append-version="true" />
 </head>
 <body>
 
     <header class="pub-cabecera">
         <div class="pub-contenedor pub-cabecera__interior">
-            <a asp-controller="Inicio" asp-action="Index" class="pub-marca">A<span>.</span>O TECH</a>
+            <a asp-controller="Inicio" asp-action="Index" class="pub-marca" aria-label="A.O Tech — Inicio"><img src="~/img/logo.png" alt="A.O Tech" class="pub-marca__img" style="height:52px;width:auto;display:block" /></a>
 
             <nav class="pub-nav" aria-label="Secciones del sitio">
                 <a asp-controller="Inicio" asp-action="Index" asp-fragment="servicios">Servicios</a>

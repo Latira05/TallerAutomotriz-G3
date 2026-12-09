@@ -32,6 +32,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
           rel="stylesheet">
 
+    <link rel="icon" type="image/png" href="~/img/favicon.png" />
     <link rel="stylesheet"
           href="~/css/site.css"
           asp-append-version="true" />
@@ -42,7 +43,7 @@
         <div class="topbar__inner">
             <a asp-controller="Inicio"
                asp-action="Index"
-               class="marca">A<span>.</span>O TECH</a>
+               class="marca" aria-label="A.O Tech — Inicio"><img src="~/img/logo.png" alt="A.O Tech" class="marca__img" style="height:44px;width:auto;display:block" /></a>
 
             <nav>
                 <ul class="nav-principal">
@@ -119,7 +120,6 @@
                             </a>
                         </li>
                     }
-
                     @if (esAdmin)
                     {
                         <li><a asp-controller="Repuestos" asp-action="Index" class="@(controlador == "Repuestos" || controlador == "Movimientos" ? "activo" : "")">Inventario</a></li>
