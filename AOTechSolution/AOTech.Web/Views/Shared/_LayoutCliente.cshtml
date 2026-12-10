@@ -37,6 +37,10 @@
                     {
                         <a asp-controller="Home" asp-action="Index">Ir al panel</a>
                     }
+                    else if (User!.IsInRole("Cliente"))
+                    {
+                        <a asp-controller="Avisos" asp-action="MisAvisos">Mis avisos</a>
+                    }
                     <a asp-controller="Account" asp-action="Logout">Cerrar sesión</a>
                 }
                 else
